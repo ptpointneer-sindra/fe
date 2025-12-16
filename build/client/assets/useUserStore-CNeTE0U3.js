@@ -1,0 +1,1 @@
+import{c as s,g as a}from"./react-C0EAXse5.js";const o=s(e=>({user:null,loading:!0,fetchUser:async()=>{try{const r=await a();e({user:r,loading:!1})}catch{e({user:null,loading:!1})}},logout:()=>{e({user:null})}}));export{o as u};

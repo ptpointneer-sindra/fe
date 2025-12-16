@@ -1,0 +1,1 @@
+import{u as o}from"./useQuery-DdmRbHfd.js";import{g as t}from"./KnowledgeService-C3N_pxBk.js";const i=e=>o({queryFn:()=>t(e),queryKey:["knowledge",e?.is_published,e?.limit,e?.category_id,e?.search]});export{i as u};

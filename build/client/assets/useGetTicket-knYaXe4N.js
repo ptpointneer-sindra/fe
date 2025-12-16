@@ -1,0 +1,1 @@
+import{u as s}from"./useQuery-DdmRbHfd.js";import{g as r}from"./TicketService-DsRMQNO8.js";const a=e=>s({queryFn:()=>r(e),queryKey:["tickets",e.perPage,e.priority,e.search,e.status,e.category,e.page]});export{a as u};

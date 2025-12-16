@@ -1,0 +1,1 @@
+import{u as n}from"./useQuery-DdmRbHfd.js";import{c as t}from"./client-D5DyzSvD.js";const s=e=>t.get("/api/get/teknisi",{params:{per_page:e.perPage,...e}}).then(i=>i.data),o=()=>t.get("/api/teknisi/count").then(e=>e.data),u=e=>n({queryFn:()=>s(e),queryKey:["teknisi"]});export{o as g,u};

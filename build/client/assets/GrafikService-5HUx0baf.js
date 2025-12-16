@@ -1,0 +1,1 @@
+import{c as t}from"./client-D5DyzSvD.js";const o=()=>t.get("/api/grafik/sla-monitor").then(a=>a.data),e=()=>t.get("/api/grafik/sla-compliance").then(a=>a.data),n=()=>t.get("/api/grafik/sla-resolution").then(a=>a.data);export{o as a,e as b,n as g};

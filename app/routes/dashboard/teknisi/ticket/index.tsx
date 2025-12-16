@@ -1,0 +1,242 @@
+import { Folder } from "lucide-react"
+import moment from "moment"
+import { useEffect, useState } from "react"
+import { CustomPagination } from "~/components/CustomPagination"
+import MiniTicketCard from "~/components/dashboard/admin-opd/MiniTicketCard"
+import StatisticCard from "~/components/dashboard/admin-opd/StatisticCard"
+import { ChartPieLabel } from "~/components/dashboard/admin-opd/StatusDistributionCard"
+import TicketTrendCard from "~/components/dashboard/admin-opd/TicketTrendCard"
+import TicketCard from "~/components/dashboard/kepala/TicketCard"
+import CheckSolid from "~/components/icons/CheckSolid"
+import ClockSolid from "~/components/icons/ClockSolid"
+import TicketIcon from "~/components/icons/Ticket"
+import { Button } from "~/components/ui/button"
+import { Card, CardContent } from "~/components/ui/card"
+import { Input } from "~/components/ui/input"
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "~/components/ui/pagination"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select"
+import { useGetTicket } from "~/hooks/api/ticket/useGetTicket"
+import { useGetTicketCategory } from "~/hooks/api/ticket/useGetTicketCategory"
+
+const DashboardPage = () => {
+    const [pages, setPages] = useState({ current: 0, max: 0 });
+
+    const [perPage, setPerPage] = useState(10);
+    const [search, setSearch] = useState("");
+    const [status, setStatus] = useState("");
+    const [priority, setPriority] = useState("");
+    const [category, setCategory] = useState("");
+    const ticketCategory = useGetTicketCategory();
+
+
+    const [filter, setFilter] = useState({
+        perPage: 10,
+        search: "",
+        status: "",
+        priority: "",
+        category: ''
+    });
+
+    const { data: ticket } = useGetTicket(filter);
+
+    useEffect(() => {
+        if (!ticket) return;
+
+        console.log('ticket category data', ticket);
+
+        setPages({ current: ticket?.data.current_page, max: ticket?.data.last_page });
+    }, [ticket]);
+
+    const apply = () => {
+        setFilter({
+            perPage,
+            search,
+            status,
+            priority,
+            category
+        });
+    };
+
+    const reset = () => {
+        setFilter({
+            perPage,
+            search: '',
+            status: '',
+            priority: '',
+            category: ''
+        });
+    };
+
+    const handlePageChange = (page: number) => {
+        setFilter((prev) => ({
+            ...prev,
+            page
+        }));
+    }
+
+    const handlePerPageChange = (value: string) => {
+        const newPerPage = parseInt(value);
+
+        setPerPage(newPerPage);
+
+        setFilter(prev => ({
+            ...prev,
+            perPage: newPerPage,
+            page: 1 // biasanya reset ke halaman pertama
+        }));
+    };
+
+    const [state, setState] = useState<'open' | 'closed' | 'reopen'>('open')
+    return (
+        <div className="w-full">
+            <h1 className="font-[Instrument_Sans] text-[#1F2937] text-2xl md:text-3xl font-semibold mb-1">
+                Tickets Overview
+            </h1>
+            <p className="font-[Instrument_Sans] text-[#4B5563] mb-6 md:mb-8">
+                View all closed and completed tickets you have resolved.
+            </p>
+            <Card className="shadow-xl mb-8">
+                <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8 font-[Inter]">
+                        <div className="flex flex-col">
+                            <label className="text-[#374151] text-sm font-medium mb-2" htmlFor="">Search Ticket</label>
+                            <Input value={search} onChange={e => setSearch(e.target.value)} className="h-10 rounded-md px-4" placeholder="Search ticket title or ID" />
+                        </div>
+                        <div className="flex flex-col">
+                            <label className="text-[#374151] text-sm font-medium mb-2">Status</label>
+                            <Select value={status} onValueChange={setStatus} defaultValue="all">
+                                <SelectTrigger className="w-full" size="lg">
+                                    <SelectValue placeholder="Select status" />
+                                </SelectTrigger>
+
+                                <SelectContent>
+                                    <SelectItem value="all">All</SelectItem>
+                                    <SelectItem value="open">Opened</SelectItem>
+                                    <SelectItem value="pending">Pending</SelectItem>
+                                    <SelectItem value="in_progress">In Progress</SelectItem>
+                                    <SelectItem value="resolved">Resolved</SelectItem>
+                                    <SelectItem value="closed">Closed</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <label className="text-[#374151] text-sm font-medium mb-2">Priority</label>
+                            <Select value={priority} onValueChange={setPriority} defaultValue="all">
+                                <SelectTrigger className="w-full" size="lg">
+                                    <SelectValue placeholder="Select priority" />
+                                </SelectTrigger>
+
+                                <SelectContent>
+                                    <SelectItem value="all">All</SelectItem>
+                                    <SelectItem value="low">Low</SelectItem>
+                                    <SelectItem value="medium">Medium</SelectItem>
+                                    <SelectItem value="high">High</SelectItem>
+                                    <SelectItem value="critical">Critical</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <label className="text-[#374151] text-sm font-medium mb-2">Category</label>
+                            <Select value={category} onValueChange={setCategory} defaultValue="all">
+                                <SelectTrigger className="w-full" size="lg">
+                                    <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+
+                                <SelectContent>
+                                    <SelectItem value="all">All</SelectItem>
+                                    {ticketCategory.data?.data.map((instansiItem: any) => (
+                                        <SelectItem key={instansiItem.id} value={String(instansiItem.id)} className="h-12">
+                                            {instansiItem.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex flex-col">
+                            <label className="text-[#374151] text-sm font-medium mb-2">SLA Status</label>
+                            <Select defaultValue="all">
+                                <SelectTrigger className="w-full" size="lg">
+                                    <SelectValue placeholder="Select priority" />
+                                </SelectTrigger>
+
+                                <SelectContent>
+                                    <SelectItem value="all">All Status</SelectItem>
+                                    <SelectItem value="on_track">On Track</SelectItem>
+                                    <SelectItem value="approaching">Approaching</SelectItem>
+                                    <SelectItem value="breached">Breached</SelectItem>
+                                    <SelectItem value="resolved">Resolved</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                    <div className="flex flex-row gap-4 font-[Inter]">
+                        <Button size="default" className="h-10 bg-[#013763]" onClick={() => apply()}>Apply Filter</Button>
+                        <Button size="default" className="h-10 bg-white border border-[#D1D5DB] text-[#374151]" onClick={() => reset()}>Reset</Button>
+                    </div>
+                </CardContent>
+            </Card >
+
+            <div className="grid gap-4 grid-cols-3">
+                <MiniTicketCard
+                    icon={<Folder />}
+                    title="Open Tickets"
+                    value="3"
+                    colorVariant="blue"
+                />
+                <MiniTicketCard
+                    icon={<Folder />}
+                    title="Pending Tickets"
+                    value="3"
+                    colorVariant="orange"
+                />
+                <MiniTicketCard
+                    icon={<Folder />}
+                    title="In Progress Tickets"
+                    value="3"
+                    colorVariant="green"
+                />
+            </div>
+
+            <Card className="grid grid-cols-1 lg:grid-cols-2 p-3 gap-3 md:p-6 md:gap-6 font-[Instrument_Sans] mt-6">
+                {ticket?.data.data.length != 0 &&
+                    ticket?.data.data.map((ticketItem) => (
+                        <TicketCard
+                            id={ticketItem.id}
+                            code={ticketItem.code}
+                            title={ticketItem.title}
+                            description={ticketItem.description}
+                            location={ticketItem.instansi?.name || "No location"}
+                            dueDate={moment(ticketItem.deadline_at).format("DD/MM/YYYY, HH:mm")}
+                            status={ticketItem.status}
+                            priority={ticketItem.priority}
+                            redirectUrl={`/dashboard/teknisi/ticket/${ticketItem.id}`}
+                        />
+                    ))}
+            </Card>
+
+            <Card className="flex flex-row justify-between items-center p-4 mt-6">
+                <Select defaultValue="10" onValueChange={handlePerPageChange}>
+                    <SelectTrigger className="w-3xs" size="lg">
+                        <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                        <SelectItem value="10">10 tickets</SelectItem>
+                        <SelectItem value="20">20 tickets</SelectItem>
+                        <SelectItem value="30">30 tickets</SelectItem>
+                    </SelectContent>
+                </Select>
+                <CustomPagination
+                    currentPage={pages.current}
+                    onPageChange={handlePageChange}
+                    totalPages={pages.max}
+                />
+            </Card>
+        </div>
+    )
+}
+
+export default DashboardPage

@@ -1,0 +1,1 @@
+import{j as a}from"./chunk-NISHYRIK-BtPVWf6R.js";import{a as o}from"./utils-DgWKjmuI.js";function r({className:t,...e}){return a.jsx("div",{"data-slot":"skeleton",className:o("bg-accent animate-pulse rounded-md",t),...e})}export{r as S};

@@ -1,0 +1,1 @@
+import{u as o}from"./useMutation-CZMUQS0D.js";import{c as r}from"./TicketService-DsRMQNO8.js";const c=()=>o({mutationFn:({id:e,body:t})=>r(e,t),onSuccess:e=>{console.log("Ticket created!",e)},onError:e=>{console.error("Create ticket error:",e.response?.data||e.message)}});export{c as u};

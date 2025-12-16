@@ -1,0 +1,1 @@
+import{c as a}from"./client-D5DyzSvD.js";const o=()=>a.get("/api/ticket/reopen").then(e=>e.data),c=e=>a.get(`/api/ticket/reopen/${e}`).then(t=>t.data),i=(e,t)=>a.patch(`/api/ticket/reopen/${e}`,t).then(n=>n.data),r=e=>a.post("/api/ticket/reopen",e,{headers:{"Content-Type":"multipart/form-data"}}).then(t=>t.data);export{c as a,r as c,o as g,i as u};
